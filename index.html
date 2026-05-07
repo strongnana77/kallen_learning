@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Super Minds 5 - Unit 5 & 6 互动学习</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="app">
+        <!-- 顶部导航 -->
+        <header class="app-header">
+            <div class="logo">📚 Super Minds 5</div>
+            <nav class="main-nav">
+                <button class="nav-btn active" data-page="home">🏠 首页</button>
+                <button class="nav-btn" data-page="mindmap">🧠 思维导图</button>
+                <button class="nav-btn" data-page="practice">✏️ 练习</button>
+                <button class="nav-btn" data-page="assessment">📊 评估</button>
+                <button class="nav-btn" data-page="words">🔤 单词</button>
+                <button class="nav-btn" data-page="mistakes">📕 错题本</button>
+            </nav>
+        </header>
+
+        <!-- 首页 -->
+        <section id="page-home" class="page active">
+            <div class="hero">
+                <h1>🌟 Super Minds 5 互动学习中心</h1>
+                <p>Unit 5 & Unit 6 知识点学习、练习与评估</p>
+            </div>
+            <div class="unit-cards" id="unit-cards-container">
+            </div>
+            <div class="stats-overview">
+                <div class="stat-box">
+                    <span class="stat-number" id="total-practiced">0</span>
+                    <span class="stat-label">已练习题目</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-number" id="accuracy-rate">0%</span>
+                    <span class="stat-label">正确率</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-number" id="mistake-count">0</span>
+                    <span class="stat-label">错题数</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-number" id="streak-days">0</span>
+                    <span class="stat-label">连续学习天数</span>
+                </div>
+            </div>
+            <div class="data-sync-bar">
+                <button class="sync-btn export" onclick="app.exportProgress()">📤 导出进度</button>
+                <button class="sync-btn import" onclick="document.getElementById('import-file').click()">📥 导入进度</button>
+                <input type="file" id="import-file" accept=".json" style="display:none" onchange="app.importProgress(event)">
+            </div>
+        </section>
+
+        <!-- 思维导图页 -->
+        <section id="page-mindmap" class="page">
+            <div class="page-header">
+                <h2>🧠 知识点思维导图</h2>
+                <div class="unit-toggle" id="mindmap-unit-toggle"></div>
+            </div>
+            <div id="mindmap-container" class="mindmap-container"></div>
+        </section>
+
+        <!-- 练习页 -->
+        <section id="page-practice" class="page">
+            <div class="page-header">
+                <h2>✏️ 互动练习</h2>
+            </div>
+            <div class="practice-menu" id="practice-menu">
+                <h3>选择练习类型</h3>
+                
+                <!-- 综合评估 -->
+                <div class="practice-section">
+                    <h4 class="section-title">🌟 综合评估</h4>
+                    <div class="practice-grid">
+                        <div class="practice-card mixed" onclick="app.startPractice('vocab', 'mixed')">
+                            <span class="practice-icon">📝</span>
+                            <h4>全部词汇混合</h4>
+                            <p>Unit 5 + Unit 6 词汇综合测试</p>
+                        </div>
+                        <div class="practice-card mixed" onclick="app.startPractice('grammar', 'mixed')">
+                            <span class="practice-icon">📐</span>
+                            <h4>全部语法混合</h4>
+                            <p>所有语法知识点综合测试</p>
+                        </div>
+                        <div class="practice-card mixed" onclick="app.startPractice('all', 'mixed')">
+                            <span class="practice-icon">🎯</span>
+                            <h4>全面综合评估</h4>
+                            <p>词汇+语法+阅读 随机出题</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 单元练习 -->
+                <div class="practice-section">
+                    <h4 class="section-title">📚 单元练习</h4>
+                    <div class="practice-grid" id="unit-practice-grid"></div>
+                </div>
+
+                <!-- 语法专项 -->
+                <div class="practice-section">
+                    <h4 class="section-title">🎓 语法专项训练</h4>
+                    <div class="practice-grid" id="grammar-topics-grid"></div>
+                </div>
+            </div>
+            <div class="quiz-area" id="quiz-area" style="display:none;">
+                <div class="quiz-header">
+                    <span class="quiz-progress" id="quiz-progress">1/10</span>
+                    <span class="quiz-type" id="quiz-type"></span>
+                    <button class="btn-quit" onclick="app.quitPractice()">✕ 退出</button>
+                </div>
+                <div class="quiz-question" id="quiz-question"></div>
+                <div class="quiz-options" id="quiz-options"></div>
+                <div class="quiz-feedback" id="quiz-feedback" style="display:none;"></div>
+                <button class="btn-next" id="btn-next" style="display:none;" onclick="app.nextQuestion()">下一题 →</button>
+            </div>
+            <div class="quiz-result" id="quiz-result" style="display:none;"></div>
+        </section>
+
+        <!-- 评估页 -->
+        <section id="page-assessment" class="page">
+            <div class="page-header">
+                <h2>📊 学习评估</h2>
+            </div>
+            <div class="assessment-content">
+                <div class="assessment-unit">
+                    <h3>🔍 Unit 5: Police! 掌握情况</h3>
+                    <div class="skill-bars" id="unit5-skills"></div>
+                </div>
+                <div class="assessment-unit">
+                    <h3>🎭 Unit 6: That's Entertainment 掌握情况</h3>
+                    <div class="skill-bars" id="unit6-skills"></div>
+                </div>
+                <div class="weak-areas" id="weak-areas">
+                    <h3>⚠️ 薄弱环节</h3>
+                    <div id="weak-list"></div>
+                </div>
+                <div class="recommendation" id="recommendation">
+                    <h3>💡 学习建议</h3>
+                    <div id="recommendation-content"></div>
+                </div>
+                <button class="btn-primary" onclick="app.startTargetedPractice()">🎯 开始专项训练</button>
+            </div>
+        </section>
+
+        <!-- 单词学习页 -->
+        <section id="page-words" class="page">
+            <div class="page-header">
+                <h2>🔤 单词学习</h2>
+                <div class="unit-toggle" id="word-unit-toggle"></div>
+            </div>
+            <div class="word-mode-selector">
+                <button class="word-mode-btn active" data-mode="learn" onclick="app.setWordMode('learn')">📖 学习模式</button>
+                <button class="word-mode-btn" data-mode="flashcard" onclick="app.setWordMode('flashcard')">🃏 闪卡模式</button>
+                <button class="word-mode-btn" data-mode="spell" onclick="app.setWordMode('spell')">✍️ 拼写模式</button>
+                <button class="word-mode-btn" data-mode="match" onclick="app.setWordMode('match')">🔗 配对模式</button>
+            </div>
+            <!-- 学习模式 -->
+            <div id="word-learn-area" class="word-area">
+                <div class="word-stats-bar">
+                    <span class="word-stat new">🆕 未学: <strong id="words-new">0</strong></span>
+                    <span class="word-stat learning">📝 学习中: <strong id="words-learning">0</strong></span>
+                    <span class="word-stat mastered">✅ 已掌握: <strong id="words-mastered">0</strong></span>
+                    <span class="word-stat review">🔄 待复习: <strong id="words-review">0</strong></span>
+                </div>
+                <div id="word-card-container" class="word-card-container"></div>
+            </div>
+            <!-- 闪卡模式 -->
+            <div id="word-flashcard-area" class="word-area" style="display:none">
+                <div class="flashcard-wrapper">
+                    <div class="flashcard" id="flashcard" onclick="app.flipCard()">
+                        <div class="flashcard-front">
+                            <div class="flashcard-word" id="fc-word"></div>
+                            <div class="flashcard-phonetic" id="fc-phonetic"></div>
+                            <div class="flashcard-hint">点击翻转</div>
+                        </div>
+                        <div class="flashcard-back">
+                            <div class="flashcard-meaning" id="fc-meaning"></div>
+                            <div class="flashcard-example" id="fc-example"></div>
+                        </div>
+                    </div>
+                    <div class="flashcard-controls">
+                        <button class="fc-btn forget" onclick="app.rateWord(1)">😕 不认识</button>
+                        <button class="fc-btn fuzzy" onclick="app.rateWord(2)">🤔 模糊</button>
+                        <button class="fc-btn know" onclick="app.rateWord(3)">😊 认识</button>
+                        <button class="fc-btn master" onclick="app.rateWord(4)">🎉 熟练</button>
+                    </div>
+                    <div class="flashcard-progress">
+                        <span id="fc-progress">0/0</span>
+                    </div>
+                </div>
+            </div>
+            <!-- 拼写模式 -->
+            <div id="word-spell-area" class="word-area" style="display:none">
+                <div class="spell-container">
+                    <div class="spell-prompt" id="spell-prompt"></div>
+                    <div class="spell-input-area">
+                        <input type="text" id="spell-input" class="spell-input" placeholder="输入英文单词..." autocomplete="off" onkeydown="if(event.key==='Enter')app.checkSpelling()">
+                        <button class="btn-primary" onclick="app.checkSpelling()">确认</button>
+                    </div>
+                    <div class="spell-feedback" id="spell-feedback" style="display:none"></div>
+                    <button class="btn-next" id="spell-next" style="display:none" onclick="app.nextSpellWord()">下一个 →</button>
+                </div>
+            </div>
+            <!-- 配对模式 -->
+            <div id="word-match-area" class="word-area" style="display:none">
+                <div class="match-container" id="match-container"></div>
+                <div class="match-result" id="match-result" style="display:none"></div>
+            </div>
+        </section>
+
+        <!-- 错题本页 -->
+        <section id="page-mistakes" class="page">
+            <div class="page-header">
+                <h2>📕 错题本</h2>
+                <div class="mistake-actions">
+                    <button class="btn-secondary" onclick="app.reviewMistakes()">🔄 复习错题</button>
+                    <button class="btn-danger" onclick="app.clearMistakes()">🗑️ 清空错题本</button>
+                </div>
+            </div>
+            <div class="filter-bar">
+                <button class="filter-btn active" data-filter="all" onclick="app.filterMistakes('all')">全部</button>
+                <button class="filter-btn" data-filter="unit5" onclick="app.filterMistakes('unit5')">Unit 5</button>
+                <button class="filter-btn" data-filter="unit6" onclick="app.filterMistakes('unit6')">Unit 6</button>
+                <button class="filter-btn" data-filter="vocab" onclick="app.filterMistakes('vocab')">词汇</button>
+                <button class="filter-btn" data-filter="grammar" onclick="app.filterMistakes('grammar')">语法</button>
+            </div>
+            <div class="mistakes-list" id="mistakes-list">
+                <p class="empty-state">还没有错题记录，继续加油！🎉</p>
+            </div>
+        </section>
+    </div>
+
+    <script src="data.js"></script>
+    <script src="units-all.js"></script>
+    <script src="units-all-questions.js"></script>
+    <script src="grammar-bank.js"></script>
+    <script src="irregular-data.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
